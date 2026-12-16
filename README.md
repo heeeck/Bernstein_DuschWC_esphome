@@ -104,6 +104,24 @@ radio address differs between units. If the toilet does not react, capture
 your own remote (see [tools/README.md](tools/README.md)) and compare the
 address. Reports for other models are welcome – please open an issue.
 
+## Contributing
+
+Issues and pull requests are welcome. Please write commit messages
+following [Conventional Commits](https://www.conventionalcommits.org/):
+
+```
+<type>(<optional scope>): <description>
+```
+
+Common types: `feat`, `fix`, `docs`, `refactor`, `test`, `chore`.
+Examples:
+
+```
+feat(esphome): add seat temperature select
+fix(tools): handle captures without IRQ edges
+docs: add codes for DuschWC Premium
+```
+
 ## Disclaimer
 
 This is an independent hobby project and is not affiliated with or endorsed by
