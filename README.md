@@ -3,7 +3,8 @@
 Control a **Bernstein shower toilet (DuschWC Pro / Premium)** from
 [Home Assistant](https://www.home-assistant.io/) with an ESP32 and a
 €2 nRF24L01+ radio module. No modification of the toilet is required: the ESP32
-simply transmits the same 2.4 GHz radio frames as the original remote control.
+simply transmits the same radio frames as the original remote control, on
+**2460 MHz** (2.4 GHz ISM band, nRF24 channel 60).
 
 The radio protocol was reverse-engineered by sniffing the SPI bus between the
 remote's microcontroller and its radio module with the internal logic analyzer
