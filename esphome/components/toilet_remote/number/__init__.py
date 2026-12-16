@@ -1,4 +1,4 @@
-"""Numbers: stored settings (temperatures, Skalierung, Position) per program.
+"""Numbers: stored settings (temperatures, Scale, Position) per program.
 
 Values are shown as on the remote's display. Position is displayed 1-based
 but sent 0-based (display 1 = on-air 0), see docs/PROTOCOL.md section 3.1.
@@ -17,12 +17,12 @@ ToiletRemoteNumber = toilet_remote_ns.class_("ToiletRemoteNumber", number.Number
 
 #: type -> (C++ setting, display min, display max, default, display offset)
 SETTINGS = {
-    "po_water_temp": (Setting.PO_WATER_TEMP, 0, 5, 0, 0),
+    "rear_water_temp": (Setting.REAR_WATER_TEMP, 0, 5, 0, 0),
     "lady_water_temp": (Setting.LADY_WATER_TEMP, 0, 5, 0, 0),
-    "po_skalierung": (Setting.PO_SKALIERUNG, 0, 5, 2, 0),
-    "lady_skalierung": (Setting.LADY_SKALIERUNG, 0, 5, 2, 0),
-    "foehn_skalierung": (Setting.FOEHN_SKALIERUNG, 0, 5, 2, 0),
-    "po_position": (Setting.PO_POSITION, 1, 5, 3, 1),
+    "rear_scale": (Setting.REAR_SCALE, 0, 5, 2, 0),
+    "lady_scale": (Setting.LADY_SCALE, 0, 5, 2, 0),
+    "dryer_scale": (Setting.DRYER_SCALE, 0, 5, 2, 0),
+    "rear_position": (Setting.REAR_POSITION, 1, 5, 3, 1),
     "lady_position": (Setting.LADY_POSITION, 1, 5, 3, 1),
     "fan_temp": (Setting.FAN_TEMP, 0, 5, 3, 0),
     "seat_temp": (Setting.SEAT_TEMP, 0, 5, 3, 0),

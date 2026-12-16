@@ -14,7 +14,7 @@
  *
  * The link is open loop (the toilet never ACKs), so this component keeps the
  * same state the remote keeps: per-program settings (water temperature,
- * Skalierung, Position) and the last started program, which decides whether
+ * Scale, Position) and the last started program, which decides whether
  * a changed setting is transmitted immediately (like plus/minus) or only
  * stored for the next program start.
  */
@@ -30,19 +30,19 @@
 namespace esphome::toilet_remote {
 
 /// Program started by a start button; settings changes of the active program are transmitted at once.
-enum class Program : uint8_t { NONE, PO, LADY, FOEHN };
+enum class Program : uint8_t { NONE, REAR, LADY, DRYER };
 
 /// One-shot commands (buttons).
-enum class Command : uint8_t { STOP, PO_DUSCHE, LADY_DUSCHE, FOEHN, PERSON_1, PERSON_2 };
+enum class Command : uint8_t { STOP, REAR_WASH, LADY_WASH, DRYER, PERSON_1, PERSON_2 };
 
 /// Stored settings. Values are kept as sent on air (Position: displayed value - 1).
 enum class Setting : uint8_t {
-  PO_WATER_TEMP,
+  REAR_WATER_TEMP,
   LADY_WATER_TEMP,
-  PO_SKALIERUNG,
-  LADY_SKALIERUNG,
-  FOEHN_SKALIERUNG,
-  PO_POSITION,
+  REAR_SCALE,
+  LADY_SCALE,
+  DRYER_SCALE,
+  REAR_POSITION,
   LADY_POSITION,
   FAN_TEMP,
   SEAT_TEMP,
@@ -75,22 +75,22 @@ class ToiletRemote : public Component,
    */
   void set_setting(Setting setting, uint8_t value, bool transmit);
 
-  void set_staerke(uint8_t level) { this->send_frame(FUNC_STAERKE, level); }
-  void set_licht(uint8_t mode) { this->send_frame(FUNC_LICHT, mode); }
-  void set_absaugung(bool on) { this->send_frame(FUNC_ABSAUGUNG, on ? 1 : 0); }
+  void set_strength(uint8_t level) { this->send_frame(FUNC_STRENGTH, level); }
+  void set_light(uint8_t mode) { this->send_frame(FUNC_LIGHT, mode); }
+  void set_odor_extraction(bool on) { this->send_frame(FUNC_ODOR_EXTRACTION, on ? 1 : 0); }
 
   // Function codes (FUNC byte), see docs/PROTOCOL.md section 3.
   static constexpr uint8_t FUNC_STOP = 0x00;
-  static constexpr uint8_t FUNC_PO_DUSCHE = 0x01;     ///< low nibble, high nibble = water temperature
-  static constexpr uint8_t FUNC_LADY_DUSCHE = 0x02;   ///< low nibble, high nibble = water temperature
-  static constexpr uint8_t FUNC_FOEHN = 0x04;
+  static constexpr uint8_t FUNC_REAR_WASH = 0x01;     ///< low nibble, high nibble = water temperature
+  static constexpr uint8_t FUNC_LADY_WASH = 0x02;   ///< low nibble, high nibble = water temperature
+  static constexpr uint8_t FUNC_DRYER = 0x04;
   static constexpr uint8_t FUNC_SET_VALUE = 0x06;     ///< low nibble, high nibble = setting index T
-  static constexpr uint8_t FUNC_STAERKE = 0x15;
+  static constexpr uint8_t FUNC_STRENGTH = 0x15;
   static constexpr uint8_t FUNC_PERSON = 0x1A;
-  static constexpr uint8_t FUNC_ABSAUGUNG = 0x4A;
-  static constexpr uint8_t FUNC_LICHT = 0x5A;
-  /// Low nibble of the Föhn parameter; 3 in every capture, meaning unknown.
-  static constexpr uint8_t FOEHN_Z = 3;
+  static constexpr uint8_t FUNC_ODOR_EXTRACTION = 0x4A;
+  static constexpr uint8_t FUNC_LIGHT = 0x5A;
+  /// Low nibble of the Dryer parameter; 3 in every capture, meaning unknown.
+  static constexpr uint8_t DRYER_Z = 3;
 
  protected:
   uint8_t command_(uint8_t cmd);

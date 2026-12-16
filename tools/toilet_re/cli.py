@@ -9,10 +9,10 @@ Examples::
     python -m toilet_re free
 
     # Capture presses of one button only
-    python -m toilet_re capture licht --count 3
+    python -m toilet_re capture light --count 3
 
     # Re-decode stored captures, with the full command log
-    python -m toilet_re decode captures/licht_*.npz -v
+    python -m toilet_re decode captures/light_*.npz -v
 
     # Table of all payloads per button across all captures
     python -m toilet_re summary captures/
@@ -67,8 +67,8 @@ def print_session(session: nrf24.Session, verbose: bool) -> None:
 #: Buttons of the remote, in the order used by the guided session.
 #: Labels are ASCII so they can be used in file names.
 REMOTE_BUTTONS = (
-    "po_dusche", "lady_dusche", "stop", "foehn", "staerke", "minus", "plus",
-    "skalierung", "position", "toggle", "licht", "absaugung", "person1", "person2",
+    "rear_wash", "lady_wash", "stop", "dryer", "strength", "minus", "plus",
+    "scale", "position", "toggle", "light", "odor_extraction", "person1", "person2",
 )
 
 
@@ -228,7 +228,7 @@ def cmd_free(args: argparse.Namespace) -> int:
     """Record context-dependent presses (plus/minus) after a context button.
 
     Workflow:
-      1. The user presses a context button (e.g. Po-Dusche). It is identified
+      1. The user presses a context button (e.g. Rear wash). It is identified
          automatically from its payload via the protocol rules
          (:func:`protocol.identify`); the user is never asked for a name.
       2. The user presses any number of buttons and types after each press
@@ -261,7 +261,7 @@ def cmd_free(args: argparse.Namespace) -> int:
         while True:
             if context is None:
                 result = acquire_press(
-                    scope, args, "\nREADY - press a CONTEXT button (e.g. Po-Dusche)")
+                    scope, args, "\nREADY - press a CONTEXT button (e.g. Rear wash)")
                 if result is None:
                     continue
                 context = identify(result[1])
@@ -376,7 +376,7 @@ def build_parser() -> argparse.ArgumentParser:
 
     p = sub.add_parser("capture", parents=[scope_opts],
                        help="capture presses of a single button")
-    p.add_argument("label", help="name of the button being pressed, e.g. 'licht'")
+    p.add_argument("label", help="name of the button being pressed, e.g. 'light'")
     p.add_argument("--count", type=int, default=1, help="number of presses to record")
     p.set_defaults(func=cmd_capture)
 

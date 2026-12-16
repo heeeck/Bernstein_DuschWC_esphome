@@ -1,4 +1,4 @@
-"""Switch: Absaugung (odour extraction) on/off, optimistic."""
+"""Switch: Odor extraction (odor extraction) on/off, optimistic."""
 
 import esphome.codegen as cg
 from esphome.components import switch

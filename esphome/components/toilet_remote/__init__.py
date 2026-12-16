@@ -3,7 +3,7 @@
 Protocol: see docs/PROTOCOL.md in the repository root. Example::
 
     toilet_remote:
-      id: toilette
+      id: toilet
       cs_pin: GPIO5
       ce_pin: GPIO4
       irq_pin: GPIO16   # optional, STATUS is polled otherwise

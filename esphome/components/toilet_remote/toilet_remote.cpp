@@ -69,12 +69,12 @@ struct SettingInfo {
 
 /// Indexed by Setting (docs/PROTOCOL.md section 3.3).
 static constexpr SettingInfo SETTING_INFO[] = {
-    {1, Program::PO},     // PO_WATER_TEMP
+    {1, Program::REAR},     // REAR_WATER_TEMP
     {1, Program::LADY},   // LADY_WATER_TEMP
-    {4, Program::PO},     // PO_SKALIERUNG
-    {4, Program::LADY},   // LADY_SKALIERUNG
-    {4, Program::FOEHN},  // FOEHN_SKALIERUNG
-    {3, Program::PO},     // PO_POSITION
+    {4, Program::REAR},     // REAR_SCALE
+    {4, Program::LADY},   // LADY_SCALE
+    {4, Program::DRYER},  // DRYER_SCALE
+    {3, Program::REAR},     // REAR_POSITION
     {3, Program::LADY},   // LADY_POSITION
     {0, Program::NONE},   // FAN_TEMP (global)
     {2, Program::NONE},   // SEAT_TEMP (global)
@@ -84,12 +84,12 @@ static_assert(sizeof(SETTING_INFO) / sizeof(SETTING_INFO[0]) == static_cast<size
 
 static const char *program_name(Program program) {
   switch (program) {
-    case Program::PO:
-      return "Po-Dusche";
+    case Program::REAR:
+      return "Rear wash";
     case Program::LADY:
-      return "Ladydusche";
-    case Program::FOEHN:
-      return "Föhn";
+      return "Lady wash";
+    case Program::DRYER:
+      return "Dryer";
     default:
       return "none";
   }
@@ -139,21 +139,21 @@ void ToiletRemote::press(Command command) {
       this->send_frame(FUNC_STOP, 0x00);
       this->active_program_ = Program::NONE;
       break;
-    case Command::PO_DUSCHE:
-      // X1 YZ: X = water temperature, Y = Skalierung, Z = Position
-      this->send_frame((this->get_(Setting::PO_WATER_TEMP) << 4) | FUNC_PO_DUSCHE,
-                       (this->get_(Setting::PO_SKALIERUNG) << 4) | this->get_(Setting::PO_POSITION));
-      this->active_program_ = Program::PO;
+    case Command::REAR_WASH:
+      // X1 YZ: X = water temperature, Y = Scale, Z = Position
+      this->send_frame((this->get_(Setting::REAR_WATER_TEMP) << 4) | FUNC_REAR_WASH,
+                       (this->get_(Setting::REAR_SCALE) << 4) | this->get_(Setting::REAR_POSITION));
+      this->active_program_ = Program::REAR;
       break;
-    case Command::LADY_DUSCHE:
-      this->send_frame((this->get_(Setting::LADY_WATER_TEMP) << 4) | FUNC_LADY_DUSCHE,
-                       (this->get_(Setting::LADY_SKALIERUNG) << 4) | this->get_(Setting::LADY_POSITION));
+    case Command::LADY_WASH:
+      this->send_frame((this->get_(Setting::LADY_WATER_TEMP) << 4) | FUNC_LADY_WASH,
+                       (this->get_(Setting::LADY_SCALE) << 4) | this->get_(Setting::LADY_POSITION));
       this->active_program_ = Program::LADY;
       break;
-    case Command::FOEHN:
-      // 04 YZ: Y = Föhn Skalierung, Z = 3
-      this->send_frame(FUNC_FOEHN, (this->get_(Setting::FOEHN_SKALIERUNG) << 4) | FOEHN_Z);
-      this->active_program_ = Program::FOEHN;
+    case Command::DRYER:
+      // 04 YZ: Y = Dryer Scale, Z = 3
+      this->send_frame(FUNC_DRYER, (this->get_(Setting::DRYER_SCALE) << 4) | DRYER_Z);
+      this->active_program_ = Program::DRYER;
       break;
     case Command::PERSON_1:
       this->send_frame(FUNC_PERSON, 0x00);

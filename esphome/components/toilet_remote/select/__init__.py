@@ -1,4 +1,4 @@
-"""Selects: Stärke (level 0..3) and Licht (mode 1..3).
+"""Selects: Strength (level 0..3) and Light (mode 1..3).
 
 The remote cycles these values on repeated presses; here they are set
 directly. Both are optimistic (the toilet never answers).
@@ -18,8 +18,8 @@ SelectType = toilet_remote_ns.enum("SelectType", is_class=True)
 
 #: type -> (C++ type, option labels, on-air value of the first option)
 TYPES = {
-    "staerke": (SelectType.STAERKE, ["0", "1", "2", "3"], 0),
-    "licht": (SelectType.LICHT, ["1", "2", "3"], 1),
+    "strength": (SelectType.STRENGTH, ["0", "1", "2", "3"], 0),
+    "light": (SelectType.LIGHT, ["1", "2", "3"], 1),
 }
 
 CONFIG_SCHEMA = select.select_schema(ToiletRemoteSelect).extend(TOILET_REMOTE_CHILD_SCHEMA).extend(

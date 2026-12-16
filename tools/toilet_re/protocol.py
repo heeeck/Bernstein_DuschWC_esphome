@@ -58,21 +58,21 @@ VALUE_RANGE = range(0, 6)  #: plus/minus values are clamped to 0..5
 
 
 class Function(IntEnum):
-    """Function codes (FUNC byte, or its low nibble for showers/Föhn)."""
+    """Function codes (FUNC byte, or its low nibble for showers/Dryer)."""
 
     STOP = 0x00
-    PO_DUSCHE = 0x01  #: low nibble; high nibble = water temperature (X)
-    LADY_DUSCHE = 0x02  #: low nibble; high nibble = water temperature (X)
-    FOEHN = 0x04
-    STAERKE = 0x15
-    SET_FAN_TEMP = 0x06  #: setting 0, fan (Föhn) temperature 0..5
+    REAR_WASH = 0x01  #: low nibble; high nibble = water temperature (X)
+    LADY_WASH = 0x02  #: low nibble; high nibble = water temperature (X)
+    DRYER = 0x04
+    STRENGTH = 0x15
+    SET_FAN_TEMP = 0x06  #: setting 0, fan (Dryer) temperature 0..5
     SET_WATER_TEMP = 0x16  #: setting 1, water temperature 0..5
     SET_SEAT_TEMP = 0x26  #: setting 2, seat temperature 0..5
     POSITION = 0x36
-    SKALIERUNG = 0x46
+    SCALE = 0x46
     PERSON = 0x1A
-    ABSAUGUNG = 0x4A
-    LICHT = 0x5A
+    ODOR_EXTRACTION = 0x4A
+    LIGHT = 0x5A
 
 
 def checksum(func: int, param: int) -> int:
@@ -107,53 +107,53 @@ def stop() -> bytes:
     return build_frame(Function.STOP, 0x00)
 
 
-def shower(function: Function, water_temp: int, skalierung: int = 2, position: int = 2) -> bytes:
-    """Start a shower (``PO_DUSCHE`` or ``LADY_DUSCHE``).
+def shower(function: Function, water_temp: int, scale: int = 2, position: int = 2) -> bytes:
+    """Start a shower (``REAR_WASH`` or ``LADY_WASH``).
 
     The frame carries the complete setup: ``FUNC = X1/X2``, ``PARAM = YZ``.
 
     Args:
         water_temp: water temperature 0..5 (X, setting 1).
-        skalierung: Skalierung value (Y, setting 4).
+        scale: Scale value (Y, setting 4).
         position: nozzle position as sent on air (Z, setting 3). The remote
             displays this value + 1, i.e. displayed position 1 is sent as 0.
     """
-    if function not in (Function.PO_DUSCHE, Function.LADY_DUSCHE):
-        raise ValueError("function must be PO_DUSCHE or LADY_DUSCHE")
+    if function not in (Function.REAR_WASH, Function.LADY_WASH):
+        raise ValueError("function must be REAR_WASH or LADY_WASH")
     func = (_value(water_temp) << 4) | function
-    return build_frame(func, (_nibble("skalierung", skalierung) << 4)
+    return build_frame(func, (_nibble("scale", scale) << 4)
                        | _nibble("position", position))
 
 
-def po_dusche(water_temp: int, skalierung: int = 2, position: int = 2) -> bytes:
-    return shower(Function.PO_DUSCHE, water_temp, skalierung, position)
+def rear_wash(water_temp: int, scale: int = 2, position: int = 2) -> bytes:
+    return shower(Function.REAR_WASH, water_temp, scale, position)
 
 
-def lady_dusche(water_temp: int, skalierung: int = 2, position: int = 2) -> bytes:
-    return shower(Function.LADY_DUSCHE, water_temp, skalierung, position)
+def lady_wash(water_temp: int, scale: int = 2, position: int = 2) -> bytes:
+    return shower(Function.LADY_WASH, water_temp, scale, position)
 
 
-def foehn(skalierung: int = 2, z: int = 3) -> bytes:
+def dryer(scale: int = 2, z: int = 3) -> bytes:
     """Start the dryer (``FUNC = 04``, ``PARAM = YZ``).
 
     Args:
-        skalierung: Föhn's own Skalierung (Y), confirmed: Föhn → Skalierung
-            (`46 02`) → plus, plus (`46 04`) → Föhn sent `04 43`.
+        scale: Dryer's own Scale (Y), confirmed: Dryer → Scale
+            (`46 02`) → plus, plus (`46 04`) → Dryer sent `04 43`.
         z: low nibble, always 3 so far. Not the fan temperature (it stayed
             3 after the fan temperature was set to 0) and not a Position
-            (Föhn has none); not investigated further - always send 3.
+            (Dryer has none); not investigated further - always send 3.
     """
-    return build_frame(Function.FOEHN, (_nibble("skalierung", skalierung) << 4) | _nibble("z", z))
+    return build_frame(Function.DRYER, (_nibble("scale", scale) << 4) | _nibble("z", z))
 
 
 def set_value(setting: int, value: int) -> bytes:
-    """plus/minus/Toggle/Position/Skalierung: set ``setting`` to ``value``.
+    """plus/minus/Toggle/Position/Scale: set ``setting`` to ``value``.
 
-    Settings are stored per program (Po, Lady, Föhn) by the remote; the
+    Settings are stored per program (rear wash, lady wash, dryer) by the remote; the
     selector buttons send the value of the last started program.
     Settings: 0 = fan temperature, 1 = water temperature, 2 = seat
     temperature (cycled by Toggle in the order 1 → 0 → 2), 3 = Position,
-    4 = Skalierung. plus/minus adjust the selected one (values 0..5;
+    4 = Scale. plus/minus adjust the selected one (values 0..5;
     for Position the on-air value is the displayed value - 1).
     """
     if setting not in range(5):
@@ -173,17 +173,17 @@ def seat_temperature(value: int) -> bytes:
     return set_value(2, value)
 
 
-def staerke(level: int) -> bytes:
-    """Stärke level 0..3 (the remote cycles 1 → 2 → 3 → 0)."""
+def strength(level: int) -> bytes:
+    """Strength level 0..3 (the remote cycles 1 → 2 → 3 → 0)."""
     if level not in range(4):
         raise ValueError("level must be 0..3")
-    return build_frame(Function.STAERKE, level)
+    return build_frame(Function.STRENGTH, level)
 
 
 def position(value: int = 0) -> bytes:
     """Position button: selects setting 3 and sends its current value.
 
-    Only the showers have a position; in the Föhn context it always sends 0.
+    Only the showers have a position; in the Dryer context it always sends 0.
 
     plus/minus afterwards send the same code with the new value. The value
     on air is the displayed position - 1 (display 1 = value 0).
@@ -191,8 +191,8 @@ def position(value: int = 0) -> bytes:
     return set_value(3, value)
 
 
-def skalierung(value: int = 2) -> bytes:
-    """Skalierung button: selects setting 4 and sends its current value.
+def scale(value: int = 2) -> bytes:
+    """Scale button: selects setting 4 and sends its current value.
 
     plus/minus afterwards send the same code with the new value (0..5).
     """
@@ -206,15 +206,15 @@ def person(number: int) -> bytes:
     return build_frame(Function.PERSON, number - 1)
 
 
-def absaugung(on: bool) -> bytes:
-    return build_frame(Function.ABSAUGUNG, int(on))
+def odor_extraction(on: bool) -> bytes:
+    return build_frame(Function.ODOR_EXTRACTION, int(on))
 
 
-def licht(mode: int) -> bytes:
+def light(mode: int) -> bytes:
     """Light mode 1..3 (the remote cycles 1 → 2 → 3 → 1)."""
     if mode not in (1, 2, 3):
         raise ValueError("mode must be 1..3")
-    return build_frame(Function.LICHT, mode)
+    return build_frame(Function.LIGHT, mode)
 
 
 # --------------------------------------------------------------------------
@@ -231,31 +231,31 @@ class KnownCode:
 
 #: Every distinct frame observed in the captures, with its meaning.
 KNOWN_CODES: tuple[KnownCode, ...] = (
-    KnownCode("Stop", stop(), "stops a running program (showers, Föhn); keeps settings"),
-    KnownCode("Po-Dusche", po_dusche(3, 1, 2), "water temp 3, Skalierung 1, Position 2"),
-    KnownCode("Po-Dusche", po_dusche(3), "water temp 3, Skalierung 2"),
-    KnownCode("Po-Dusche", po_dusche(2), "water temp 2"),
-    KnownCode("Po-Dusche", po_dusche(4), "water temp 4"),
-    KnownCode("Po-Dusche", po_dusche(0), "water temp 0"),
-    KnownCode("Po-Dusche", po_dusche(4, 4, 2), "water temp 4, Skalierung 4"),
-    KnownCode("Po-Dusche", po_dusche(0, 4, 2), "water temp 0, Skalierung 4, Position 2"),
-    KnownCode("Po-Dusche", po_dusche(0, 4, 0), "water temp 0, Skalierung 4, Position 0 (display 1)"),
-    KnownCode("Ladydusche", lady_dusche(3, 1, 2), "water temp 3, Skalierung 1"),
-    KnownCode("Ladydusche", lady_dusche(0), "water temp 0"),
-    KnownCode("Föhn", foehn(), "Föhn Skalierung 2, Z=3"),
-    KnownCode("Föhn", foehn(4), "Föhn Skalierung 4, Z=3"),
-    *(KnownCode("Wassertemperatur (+/-, Toggle)", water_temperature(v), f"{v}") for v in VALUE_RANGE),
-    *(KnownCode("Föhntemperatur (+/-, Toggle)", fan_temperature(v), f"{v}") for v in VALUE_RANGE),
-    KnownCode("Sitztemperatur (+/-, Toggle)", seat_temperature(3), "3 (other values by pattern)"),
-    *(KnownCode("Stärke", staerke(n), f"level {n}") for n in (1, 2, 3, 0)),
+    KnownCode("Stop", stop(), "stops a running program (showers, Dryer); keeps settings"),
+    KnownCode("Rear wash", rear_wash(3, 1, 2), "water temp 3, Scale 1, Position 2"),
+    KnownCode("Rear wash", rear_wash(3), "water temp 3, Scale 2"),
+    KnownCode("Rear wash", rear_wash(2), "water temp 2"),
+    KnownCode("Rear wash", rear_wash(4), "water temp 4"),
+    KnownCode("Rear wash", rear_wash(0), "water temp 0"),
+    KnownCode("Rear wash", rear_wash(4, 4, 2), "water temp 4, Scale 4"),
+    KnownCode("Rear wash", rear_wash(0, 4, 2), "water temp 0, Scale 4, Position 2"),
+    KnownCode("Rear wash", rear_wash(0, 4, 0), "water temp 0, Scale 4, Position 0 (display 1)"),
+    KnownCode("Lady wash", lady_wash(3, 1, 2), "water temp 3, Scale 1"),
+    KnownCode("Lady wash", lady_wash(0), "water temp 0"),
+    KnownCode("Dryer", dryer(), "Dryer Scale 2, Z=3"),
+    KnownCode("Dryer", dryer(4), "Dryer Scale 4, Z=3"),
+    *(KnownCode("Water temperature (+/-, Toggle)", water_temperature(v), f"{v}") for v in VALUE_RANGE),
+    *(KnownCode("Dryer temperature (+/-, Toggle)", fan_temperature(v), f"{v}") for v in VALUE_RANGE),
+    KnownCode("Seat temperature (+/-, Toggle)", seat_temperature(3), "3 (other values by pattern)"),
+    *(KnownCode("Strength", strength(n), f"level {n}") for n in (1, 2, 3, 0)),
     *(KnownCode("Position / plus/minus", position(v), f"setting 3 = {v} (display {v + 1})")
       for v in range(4)),
-    *(KnownCode("Skalierung / plus/minus", skalierung(v), f"setting 4 = {v}") for v in range(5)),
+    *(KnownCode("Scale / plus/minus", scale(v), f"setting 4 = {v}") for v in range(5)),
     KnownCode("Person1", person(1), ""),
     KnownCode("Person2", person(2), ""),
-    KnownCode("Absaugung", absaugung(True), "on"),
-    KnownCode("Absaugung", absaugung(False), "off"),
-    *(KnownCode("Licht", licht(m), f"mode {m}") for m in (1, 2, 3)),
+    KnownCode("Odor extraction", odor_extraction(True), "on"),
+    KnownCode("Odor extraction", odor_extraction(False), "off"),
+    *(KnownCode("Light", light(m), f"mode {m}") for m in (1, 2, 3)),
 )
 
 
@@ -266,22 +266,22 @@ KNOWN_CODES: tuple[KnownCode, ...] = (
 #: Function codes that are matched as a whole byte.
 _EXACT_FUNCTIONS: dict[int, str] = {
     Function.STOP: "stop",
-    Function.STAERKE: "staerke",
+    Function.STRENGTH: "strength",
     Function.SET_FAN_TEMP: "fan_temp",
     Function.SET_WATER_TEMP: "water_temp",
     Function.SET_SEAT_TEMP: "seat_temp",
     Function.POSITION: "position",
-    Function.SKALIERUNG: "skalierung",
+    Function.SCALE: "scale",
     Function.PERSON: "person",
-    Function.ABSAUGUNG: "absaugung",
-    Function.LICHT: "licht",
+    Function.ODOR_EXTRACTION: "odor_extraction",
+    Function.LIGHT: "light",
 }
 
 #: Functions identified by the low nibble only (high nibble carries a value).
 _NIBBLE_FUNCTIONS: dict[int, str] = {
-    Function.PO_DUSCHE: "po_dusche",
-    Function.LADY_DUSCHE: "lady_dusche",
-    Function.FOEHN: "foehn",
+    Function.REAR_WASH: "rear_wash",
+    Function.LADY_WASH: "lady_wash",
+    Function.DRYER: "dryer",
 }
 
 
@@ -305,8 +305,8 @@ class Frame:
 def identify(payload: bytes) -> str | None:
     """Name the command contained in ``payload`` from the protocol rules.
 
-    Returns a short ASCII name (e.g. ``po_dusche``, ``water_temp``, ``licht``),
-    ``unbekannt_XX`` for a valid frame with an unknown function code ``XX``,
+    Returns a short ASCII name (e.g. ``rear_wash``, ``water_temp``, ``light``),
+    ``unknown_XX`` for a valid frame with an unknown function code ``XX``,
     or None if the payload is not a valid frame at all. Note that the
     ``*_temp`` codes are produced by plus, minus and Toggle alike.
     """
@@ -317,4 +317,4 @@ def identify(payload: bytes) -> str | None:
         return _EXACT_FUNCTIONS[frame.function]
     if frame.function & 0x0F in _NIBBLE_FUNCTIONS:
         return _NIBBLE_FUNCTIONS[frame.function & 0x0F]
-    return f"unbekannt_{frame.function:02x}"
+    return f"unknown_{frame.function:02x}"

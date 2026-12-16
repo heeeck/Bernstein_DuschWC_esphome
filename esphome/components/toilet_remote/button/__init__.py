@@ -13,9 +13,9 @@ ToiletRemoteButton = toilet_remote_ns.class_("ToiletRemoteButton", button.Button
 
 COMMANDS = {
     "stop": Command.STOP,
-    "po_dusche": Command.PO_DUSCHE,
-    "lady_dusche": Command.LADY_DUSCHE,
-    "foehn": Command.FOEHN,
+    "rear_wash": Command.REAR_WASH,
+    "lady_wash": Command.LADY_WASH,
+    "dryer": Command.DRYER,
     "person_1": Command.PERSON_1,
     "person_2": Command.PERSON_2,
 }

@@ -6,7 +6,7 @@
 
 namespace esphome::toilet_remote {
 
-/// Absaugung on/off (`4a 01` / `4a 00`). The restored state is only published, not transmitted.
+/// Odor extraction on/off (`4a 01` / `4a 00`). The restored state is only published, not transmitted.
 class ToiletRemoteSwitch : public switch_::Switch, public Component, public Parented<ToiletRemote> {
  public:
   void setup() override {
@@ -17,7 +17,7 @@ class ToiletRemoteSwitch : public switch_::Switch, public Component, public Pare
 
  protected:
   void write_state(bool state) override {
-    this->parent_->set_absaugung(state);
+    this->parent_->set_odor_extraction(state);
     this->publish_state(state);
   }
 };

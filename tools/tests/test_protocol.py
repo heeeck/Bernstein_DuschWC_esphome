@@ -20,33 +20,33 @@ class FrameBuilderTest(unittest.TestCase):
     def test_observed_frames(self) -> None:
         cases = {
             p.stop(): "30 00 00 00 ff 2d",
-            p.po_dusche(3, 1, 2): "30 31 12 43 ff 2d",
-            p.po_dusche(4): "30 41 22 63 ff 2d",
-            p.lady_dusche(0): "30 02 22 24 ff 2d",
-            p.foehn(): "30 04 23 27 ff 2d",
-            p.foehn(4): "30 04 43 47 ff 2d",
+            p.rear_wash(3, 1, 2): "30 31 12 43 ff 2d",
+            p.rear_wash(4): "30 41 22 63 ff 2d",
+            p.lady_wash(0): "30 02 22 24 ff 2d",
+            p.dryer(): "30 04 23 27 ff 2d",
+            p.dryer(4): "30 04 43 47 ff 2d",
             p.set_value(1, 5): "30 16 05 1b ff 2d",
             p.set_value(0, 0): "30 06 00 06 ff 2d",
             p.set_value(2, 3): "30 26 03 29 ff 2d",
-            p.staerke(3): "30 15 03 18 ff 2d",
+            p.strength(3): "30 15 03 18 ff 2d",
             p.position(): "30 36 00 36 ff 2d",
-            p.skalierung(): "30 46 02 48 ff 2d",
+            p.scale(): "30 46 02 48 ff 2d",
             p.person(2): "30 1a 01 1b ff 2d",
-            p.absaugung(True): "30 4a 01 4b ff 2d",
-            p.licht(2): "30 5a 02 5c ff 2d",
+            p.odor_extraction(True): "30 4a 01 4b ff 2d",
+            p.light(2): "30 5a 02 5c ff 2d",
         }
         for frame, expected in cases.items():
             self.assertEqual(frame.hex(" "), expected)
 
     def test_identify(self) -> None:
-        self.assertEqual(p.identify(p.po_dusche(5, 3, 1)), "po_dusche")
-        self.assertEqual(p.identify(p.lady_dusche(0)), "lady_dusche")
-        self.assertEqual(p.identify(p.foehn()), "foehn")
+        self.assertEqual(p.identify(p.rear_wash(5, 3, 1)), "rear_wash")
+        self.assertEqual(p.identify(p.lady_wash(0)), "lady_wash")
+        self.assertEqual(p.identify(p.dryer()), "dryer")
         self.assertEqual(p.identify(p.set_value(2, 4)), "seat_temp")
         self.assertEqual(p.identify(p.water_temperature(1)), "water_temp")
-        self.assertEqual(p.identify(p.skalierung(3)), "skalierung")
+        self.assertEqual(p.identify(p.scale(3)), "scale")
         self.assertEqual(p.identify(p.person(1)), "person")
-        self.assertEqual(p.identify(p.build_frame(0x77, 0x01)), "unbekannt_77")
+        self.assertEqual(p.identify(p.build_frame(0x77, 0x01)), "unknown_77")
         self.assertIsNone(p.identify(bytes.fromhex("3031124400ff")))  # bad layout
         self.assertIsNone(p.identify(bytes.fromhex("303112 44ff2d".replace(" ", ""))))  # bad sum
 
@@ -54,15 +54,15 @@ class FrameBuilderTest(unittest.TestCase):
         for code in p.KNOWN_CODES:
             name = p.identify(code.frame)
             self.assertIsNotNone(name, code)
-            self.assertFalse(name.startswith("unbekannt"), code)
+            self.assertFalse(name.startswith("unknown"), code)
 
     def test_range_checks(self) -> None:
         with self.assertRaises(ValueError):
-            p.po_dusche(6)
+            p.rear_wash(6)
         with self.assertRaises(ValueError):
             p.set_value(5, 1)
         with self.assertRaises(ValueError):
-            p.licht(0)
+            p.light(0)
 
 
 @unittest.skipUnless(CAPTURES.is_dir(), "no captures directory")

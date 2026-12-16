@@ -1,16 +1,17 @@
 # toilet_re – reverse-engineering toolkit
 
 The tools used to work out the radio protocol. The remote's radio module
-(AS01-ML01S V4.0, nRF24L01+ compatible) was probed on its SPI bus with a
-**Rohde & Schwarz RTB2004** mixed-signal oscilloscope. `toilet_re` controls
-the scope via SCPI, decodes SPI in software and interprets the nRF24L01
+(AS01-ML01S V4.0, nRF24L01+ compatible) was probed on its SPI bus with the
+**internal logic analyzer of a Rohde & Schwarz RTB2004** oscilloscope (its
+MSO digital channels D0–D7) – no separate logic analyzer was used.
+`toilet_re` controls the scope via SCPI, decodes SPI in software and interprets the nRF24L01
 traffic down to the application frames.
 
 You only need this if you want to verify or extend the protocol – the
 [raw captures](captures) are included, so the offline commands work without
 any hardware.
 
-## Wiring (remote → scope logic channels)
+## Wiring (remote → RTB2004 digital channels)
 
 | Logic channel | nRF24L01 pin | Notes |
 |---|---|---|
@@ -40,16 +41,16 @@ All commands are run from `tools/`; captures go to `captures/`.
 
 ```bash
 # Offline analysis of the included captures
-python3 -m toilet_re decode captures/foehn_*.npz -v -c   # full SPI/nRF24 log + radio config
+python3 -m toilet_re decode captures/dryer_*.npz -v -c   # full SPI/nRF24 log + radio config
 python3 -m toilet_re summary                             # payloads per button
 python3 -m toilet_re sequences                           # free-mode sequences in order
 python3 -m toilet_re codes                               # table of all known command codes
 
 # Capturing (needs the scope)
-export RTB2004_HOST=192.168.0.10
+export RTB2004_HOST=xxx
 python3 -m toilet_re session                    # guided capture of every button (6 presses each)
 python3 -m toilet_re session plus minus         # only selected buttons
-python3 -m toilet_re capture licht --count 3    # single button
+python3 -m toilet_re capture light --count 3    # single button
 python3 -m toilet_re free                       # context button, then plus/minus labelled +/- after each press
 ```
 
@@ -63,7 +64,7 @@ python3 -m unittest discover -s tests -v
 ```
 
 To compare the ESP32 transmitter bit by bit with the original remote, set
-`data_rate: 200kHz` in `toilette.yaml`, attach the probes to the ESP's radio
+`data_rate: 200kHz` in `toilet.yaml`, attach the probes to the ESP's radio
 module and use `capture` / `decode -v -c` as usual.
 
 ## Package layout

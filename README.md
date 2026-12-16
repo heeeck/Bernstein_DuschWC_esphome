@@ -6,7 +6,8 @@ Control a **Bernstein shower toilet (DuschWC Pro / Premium)** from
 simply transmits the same 2.4 GHz radio frames as the original remote control.
 
 The radio protocol was reverse-engineered by sniffing the SPI bus between the
-remote's microcontroller and its radio module. It is fully documented in
+remote's microcontroller and its radio module with the internal logic analyzer
+(MSO digital channels) of a Rohde & Schwarz RTB2004 oscilloscope. It is fully documented in
 **[docs/PROTOCOL.md](docs/PROTOCOL.md)**, including a table of all binary
 codes, so you can also control the toilet without Home Assistant (Arduino,
 Raspberry Pi, …).
@@ -19,14 +20,14 @@ Raspberry Pi, …).
 
 | Home Assistant entity | Function |
 |---|---|
-| Buttons **Po-Dusche**, **Ladydusche**, **Föhn** | start the program with its stored settings |
+| Buttons **Rear wash**, **Lady wash**, **Dryer** | start the program with its stored settings |
 | Button **Stop** | stop the running program |
 | Buttons **Person 1 / Person 2** | select user profile |
-| Numbers **Wassertemperatur**, **Skalierung**, **Position** (per program) | water temperature, intensity scale, nozzle position |
-| Numbers **Föhntemperatur**, **Sitztemperatur** | dryer and seat temperature |
-| Selects **Stärke** (0–3), **Licht** (1–3) | strength, night light mode |
-| Switch **Absaugung** | odour extraction on/off |
-| Action `esphome.toilette_send_raw(function, parameter)` | send any frame, for experiments |
+| Numbers **Water temperature**, **Scale**, **Position** (per program) | water temperature, intensity scale, nozzle position |
+| Numbers **Dryer temperature**, **Seat temperature** | dryer and seat temperature |
+| Selects **Strength** (0–3), **Light** (1–3) | strength, night light mode |
+| Switch **Odor extraction** | odor extraction on/off |
+| Action `esphome.toilet_send_raw(function, parameter)` | send any frame, for experiments |
 
 Settings are stored on the ESP32 and restored after a reboot. Changing a
 setting of the running program is applied immediately, just like plus/minus
@@ -60,7 +61,7 @@ git clone https://github.com/heeeck/Bernstein_DuschWC_esphome.git
 cd Bernstein_DuschWC_esphome/esphome
 cp secrets.yaml.example secrets.yaml      # fill in Wi-Fi, API key, OTA password
 pip install esphome
-esphome run toilette.yaml                 # first flash via USB, later OTA
+esphome run toilet.yaml                 # first flash via USB, later OTA
 ```
 
 The device is then auto-discovered by Home Assistant (ESPHome integration).
@@ -74,7 +75,7 @@ external_components:
     components: [toilet_remote]
 ```
 
-See [esphome/toilette.yaml](esphome/toilette.yaml) for the complete entity
+See [esphome/toilet.yaml](esphome/toilet.yaml) for the complete entity
 configuration.
 
 ## Protocol in a nutshell
@@ -93,7 +94,7 @@ Details and all codes: [docs/PROTOCOL.md](docs/PROTOCOL.md).
 |---|---|
 | [`esphome/`](esphome) | ESPHome configuration and the `toilet_remote` external component |
 | [`docs/PROTOCOL.md`](docs/PROTOCOL.md) | radio protocol and complete code table |
-| [`tools/`](tools) | Python reverse-engineering toolkit (SPI/nRF24 decoder, logic-analyzer capture) and raw captures |
+| [`tools/`](tools) | Python reverse-engineering toolkit (SPI/nRF24 decoder, capture via the RTB2004's internal logic analyzer) and raw captures |
 
 ## Compatibility
 
